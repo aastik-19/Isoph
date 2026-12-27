@@ -1,0 +1,27 @@
+{
+  "presets": [
+    {
+      "id": "explain",
+      "label": "Explain",
+      "text": "Explain this clearly."
+    },
+    {
+      "id": "concise",
+      "label": "Concise",
+      "text": "Keep the answer short."
+    },
+    {
+      "id": "elaborate",
+      "label": "Elaborate",
+      "text": "Go into more detail."
+    },
+    {
+      "id": "steps",
+      "label": "Step by step",
+      "text": "Walk through it step by step."
+    }
+  ],
+  "selected": [],
+  "note": "",
+  "keep": false
+}
