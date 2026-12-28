@@ -2,13 +2,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-ApplicationWindow {
+Item {
     id: win
-    visible: true
-    width: 420
-    height: 680
-    title: "Reminders"
-    color: theme.bg
+    required property var backend   // set by main.qml
 
     QtObject {
         id: theme
@@ -120,8 +116,12 @@ ApplicationWindow {
     }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 20
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: 28
+        anchors.bottomMargin: 28
+        width: Math.min(parent.width - 56, 560)
         spacing: 16
 
         Text {

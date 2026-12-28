@@ -2,31 +2,25 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-ApplicationWindow {
+Item {
     id: root
-    width: 540
-    height: 680
-    minimumWidth: 440
-    minimumHeight: 580
-    visible: true
-    title: "Prompt for your next capture"
-    color: theme.bg
+    required property var backend   // set by main.qml
 
     // ---- theme: same palette as the sprite screen ---------------------------
     QtObject {
         id: theme
-        readonly property color bg: "#101319"
-        readonly property color surface: "#171b23"
-        readonly property color surfaceHi: "#1e232d"
-        readonly property color inset: "#0d1016"
-        readonly property color border: "#262c38"
-        readonly property color borderHi: "#363e4f"
-        readonly property color text: "#e8ecf3"
-        readonly property color muted: "#8a93a6"
-        readonly property color accent: "#5eead4"
-        readonly property color accentHi: "#8ff3e3"
-        readonly property color accentText: "#06201c"
-        readonly property color danger: "#ff6b7a"
+        readonly property color bg: "#1e1e2e"
+        readonly property color surface: "#313244"
+        readonly property color surfaceHi: "#3b3d52"
+        readonly property color inset: "#181825"
+        readonly property color border: "#45475a"
+        readonly property color borderHi: "#585b70"
+        readonly property color text: "#cdd6f4"
+        readonly property color muted: "#9399b2"
+        readonly property color accent: "#89b4fa"
+        readonly property color accentHi: "#b4befe"
+        readonly property color accentText: "#1e1e2e"
+        readonly property color danger: "#f38ba8"
     }
 
     readonly property bool hasPresets: backend.presets.length > 0
@@ -37,9 +31,9 @@ ApplicationWindow {
     component PillButton: Rectangle {
         id: btn
         property string label: ""
-        property color fill: "#5eead4"
-        property color fillHover: "#8ff3e3"
-        property color labelColor: "#06201c"
+        property color fill: "#89b4fa"
+        property color fillHover: "#b4befe"
+        property color labelColor: "#1e1e2e"
         property color outline: "transparent"
         signal clicked()
 
@@ -214,7 +208,7 @@ ApplicationWindow {
                                         anchors.centerIn: parent
                                         anchors.verticalCenterOffset: -1
                                         text: "\u00d7"
-                                        color: "white"
+                                        color: badgeMa.containsMouse ? theme.bg : theme.text
                                         font.pixelSize: 15
                                     }
                                     MouseArea {
@@ -409,13 +403,6 @@ ApplicationWindow {
                 labelColor: theme.text
                 outline: theme.border
                 onClicked: backend.clearSelection()
-            }
-            PillButton {
-                label: "Done"
-                fill: theme.accent
-                fillHover: theme.accentHi
-                labelColor: theme.accentText
-                onClicked: root.close()
             }
         }
     }

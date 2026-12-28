@@ -1,5 +1,5 @@
 """
-sprite.py - sprite selection screen (PySide6 + QML)
+sprite.py - sprite library (backend for the Sprites tab, sprite.qml)
 
 Layout on disk:
     sprite.py
@@ -7,9 +7,9 @@ Layout on disk:
     sprites/                <- your sprites live here (created automatically)
     sprite_settings.json    <- remembers which sprite is active (created automatically)
 
-Run it on its own:      python sprite.py
-Use it in your pet:     from sprite import get_selected_sprite_path
-                        path = get_selected_sprite_path()   # Path or None
+Used by main.py. Other code can ask for the active sprite with:
+    from sprite import get_selected_sprite_path
+    path = get_selected_sprite_path()   # Path or None
 """
 
 import json
@@ -18,14 +18,11 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
-from PySide6.QtGui import QGuiApplication, QImageReader
-from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtGui import QImageReader
 
 BASE_DIR = Path(__file__).resolve().parent
 SPRITES_DIR = BASE_DIR / "sprites"
 SETTINGS_FILE = BASE_DIR / "sprite_settings.json"
-QML_FILE = BASE_DIR / "sprite.qml"
 
 EXTENSIONS = {".png", ".gif", ".jpg", ".jpeg", ".webp"}
 
@@ -77,6 +74,8 @@ class SpriteBackend(QObject):
     spritesChanged = Signal()
     selectedChanged = Signal()
     message = Signal(str)  # short status text for the toast in the UI
+    releasing = Signal(str)   # a file is about to be deleted: let go of it (the pet may show it)
+    removeFinished = Signal()  # a delete attempt is over (worked or not)
 
     def __init__(self) -> None:
         super().__init__()
@@ -176,7 +175,18 @@ class SpriteBackend(QObject):
             self.message.emit("That file isn't a supported image (PNG, GIF, JPG or WebP)")
 
     @Slot(str)
+    def beginRemove(self, file_name: str) -> None:
+        """Called just before removeSprite so other windows can unload the file."""
+        self.releasing.emit(Path(file_name).name)
+
+    @Slot(str)
     def removeSprite(self, file_name: str) -> None:
+        try:
+            self._remove(file_name)
+        finally:
+            self.removeFinished.emit()
+
+    def _remove(self, file_name: str) -> None:
         """Delete a sprite file from the sprites folder."""
         target = SPRITES_DIR / Path(file_name).name  # .name blocks path tricks
         if not target.is_file():
@@ -192,22 +202,3 @@ class SpriteBackend(QObject):
             self._set_selected("")
         self.refresh()
         self.message.emit("Sprite removed")
-
-
-# --------------------------------------------------------------------------
-def main() -> int:
-    QQuickStyle.setStyle("Basic")  # plain base style so our own styling shows
-    app = QGuiApplication(sys.argv)
-    app.setApplicationName("Sprites")
-
-    backend = SpriteBackend()
-    engine = QQmlApplicationEngine()
-    engine.rootContext().setContextProperty("backend", backend)
-    engine.load(QUrl.fromLocalFile(str(QML_FILE)))
-    if not engine.rootObjects():
-        return 1
-    return app.exec()
-
-
-if __name__ == "__main__":
-    sys.exit(main())

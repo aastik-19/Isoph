@@ -3,31 +3,25 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
-ApplicationWindow {
+Item {
     id: root
-    width: 840
-    height: 620
-    minimumWidth: 520
-    minimumHeight: 440
-    visible: true
-    title: "Choose your sprite"
-    color: theme.bg
+    required property var backend   // set by main.qml
 
     // ---- theme: change these to match your reminder window --------------
     QtObject {
         id: theme
-        readonly property color bg: "#101319"
-        readonly property color surface: "#171b23"
-        readonly property color surfaceHi: "#1e232d"
-        readonly property color inset: "#0d1016"
-        readonly property color border: "#262c38"
-        readonly property color borderHi: "#363e4f"
-        readonly property color text: "#e8ecf3"
-        readonly property color muted: "#8a93a6"
-        readonly property color accent: "#5eead4"
-        readonly property color accentHi: "#8ff3e3"
-        readonly property color accentText: "#06201c"
-        readonly property color danger: "#ff6b7a"
+        readonly property color bg: "#1e1e2e"
+        readonly property color surface: "#313244"
+        readonly property color surfaceHi: "#3b3d52"
+        readonly property color inset: "#181825"
+        readonly property color border: "#45475a"
+        readonly property color borderHi: "#585b70"
+        readonly property color text: "#cdd6f4"
+        readonly property color muted: "#9399b2"
+        readonly property color accent: "#89b4fa"
+        readonly property color accentHi: "#b4befe"
+        readonly property color accentText: "#1e1e2e"
+        readonly property color danger: "#f38ba8"
         readonly property int radius: 14
     }
 
@@ -42,9 +36,9 @@ ApplicationWindow {
     component PillButton: Rectangle {
         id: btn
         property string label: ""
-        property color fill: "#5eead4"
-        property color fillHover: "#8ff3e3"
-        property color labelColor: "#06201c"
+        property color fill: "#89b4fa"
+        property color fillHover: "#b4befe"
+        property color labelColor: "#1e1e2e"
         property color outline: "transparent"
         signal clicked()
 
@@ -266,7 +260,7 @@ ApplicationWindow {
                             width: 28
                             height: 28
                             radius: 14
-                            color: removeMa.containsMouse ? theme.danger : "#cc0d1016"
+                            color: removeMa.containsMouse ? theme.danger : "#cc181825"
                             opacity: (card.hovered || removeMa.containsMouse) ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
                             Behavior on color { ColorAnimation { duration: 120 } }
@@ -275,7 +269,7 @@ ApplicationWindow {
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: -1
                                 text: "\u00d7"
-                                color: "white"
+                                color: removeMa.containsMouse ? theme.bg : theme.text
                                 font.pixelSize: 20
                             }
                             MouseArea {
@@ -366,7 +360,7 @@ ApplicationWindow {
         anchors.fill: parent
         anchors.margins: 10
         radius: 18
-        color: "#1a5eead4"
+        color: "#1a89b4fa"
         border.width: 2
         border.color: theme.accent
         opacity: dropArea.containsDrag ? 1 : 0
@@ -443,11 +437,12 @@ ApplicationWindow {
                     PillButton {
                         label: "Remove sprite"
                         fill: theme.danger
-                        fillHover: "#ff8793"
-                        labelColor: "white"
+                        fillHover: Qt.lighter(theme.danger, 1.12)
+                        labelColor: theme.bg
                         onClicked: {
                             root.confirmOpen = false
                             root.releasing = root.removeTarget
+                            backend.beginRemove(root.removeTarget)
                             releaseTimer.restart()
                         }
                     }

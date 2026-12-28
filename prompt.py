@@ -1,5 +1,5 @@
 """
-prompt.py - "prompt for the next capture" window (PySide6 + QML)
+prompt.py - "prompt for the next capture" (backend for the Prompt tab, prompt.qml)
 
 Pick small prompts (Explain, Concise, Elaborate, ...) that will be sent along
 with the screenshot. This file is UI + state only: the actual sending to Gemini
@@ -10,9 +10,9 @@ Files (all next to this one):
     prompt.qml
     prompt_settings.json   <- created automatically (chips, selection, note)
 
-Run it on its own:     python prompt.py
-Use it in your pet:    from prompt import get_active_prompt
-                       text = get_active_prompt()      # "" if nothing chosen
+Used by main.py. Other code can read the chosen text with:
+    from prompt import get_active_prompt
+    text = get_active_prompt()      # "" if nothing chosen
 """
 
 import json
@@ -20,14 +20,10 @@ import sys
 import uuid
 from pathlib import Path
 
-from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
-from PySide6.QtGui import QGuiApplication
-from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtCore import Property, QObject, Signal, Slot
 
 BASE_DIR = Path(__file__).resolve().parent
 SETTINGS_FILE = BASE_DIR / "prompt_settings.json"
-QML_FILE = BASE_DIR / "prompt.qml"
 
 MAX_NOTE = 300
 MAX_PRESETS = 30
@@ -259,22 +255,3 @@ class PromptBackend(QObject):
             self._keep = value
             self.keepChanged.emit()
             self._save()
-
-
-# --------------------------------------------------------------------------
-def main() -> int:
-    QQuickStyle.setStyle("Basic")  # plain base style so our own styling shows
-    app = QGuiApplication(sys.argv)
-    app.setApplicationName("Prompt")
-
-    backend = PromptBackend()
-    engine = QQmlApplicationEngine()
-    engine.rootContext().setContextProperty("backend", backend)
-    engine.load(QUrl.fromLocalFile(str(QML_FILE)))
-    if not engine.rootObjects():
-        return 1
-    return app.exec()
-
-
-if __name__ == "__main__":
-    sys.exit(main())

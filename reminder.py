@@ -1,14 +1,19 @@
-import sys
+"""
+reminder.py - reminders (backend for the Reminders tab, reminder.qml)
+
+Same behaviour as before: add a reminder (text + time of day) and, while the
+app is running, its text is printed to the terminal at that time, once a day.
+Used by main.py.
+"""
+
 from datetime import datetime
-from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, Slot
-from PySide6.QtGui import QGuiApplication
-from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 
-class Backend(QObject):
+class ReminderBackend(QObject):
+    fired = Signal(str, int, int)   # text, hour, minute: a reminder is due (main.py shows it in the pet's dialogue box)
+
     def __init__(self):
         super().__init__()
         self.reminders = []                      # same order as the QML list
@@ -38,16 +43,4 @@ class Backend(QObject):
                     and r["last_fired"] != today):
                 r["last_fired"] = today          # fire only once per day
                 print(f"[REMINDER {now:%H:%M}] {r['text']}", flush=True)
-
-
-app = QGuiApplication(sys.argv)
-QQuickStyle.setStyle("Basic")
-
-backend = Backend()
-engine = QQmlApplicationEngine()
-engine.rootContext().setContextProperty("backend", backend)   # before load()
-engine.load(str(Path(__file__).parent / "main.qml"))
-
-if not engine.rootObjects():
-    sys.exit(-1)
-sys.exit(app.exec())
+                self.fired.emit(r["text"], r["hour"], r["minute"])
